@@ -2,13 +2,12 @@
 
 ## Group information
 
-- Group No/Name: _to be filled_
 - Group members' IDs: 00020124, 00021658, 00021829
-- Technology used for group collaboration/communication: _to be filled_
+- Technology used for group collaboration/communication: Telegram
 
 ## Contributions
 
-### Student ID: 21829
+### Student ID: 21829 (37%)
 
 I was the core-logic and design-pattern developer. Most of the business rules come from my work, and I also did the refactoring that fixed the patterns.
 
@@ -26,7 +25,7 @@ In `MouseDecorator` I added 16 lines so it passes name, base price and type thro
 
 Finally, I cleaned up the console menu. The free included options (800 DPI, standard weight and no lighting) can no longer be selected, so only paid customisations get added. Checkout now loops, so the user can retry after a failed payment.
 
-### Student ID: 21658
+### Student ID: 21658 (22%)
 
 I was the user-interface and documentation integrator. Most of my work was in the application layer, with some documentation.
 
@@ -38,7 +37,7 @@ I also reworded `getDescription()` in `DpiDecorator`, `WeightDecorator`, `Lighti
 
 For documentation, I rewrote the PlantUML class diagram (89 lines added, 123 removed) to match the finished code. It now shows the real methods of `OrderingSystem`, and I removed outdated comments and styling. I updated the README to match the code. I moved the README and the diagram into `src/resources` and deleted the assignment brief `.docx`, so the repository layout matches the submission requirements.
 
-### Student ID: 00020124
+### Student ID: 00020124 (41%)
 
 I was the OOP-foundation and version-control lead. I built the domain and design-pattern layers that the rest of the application is built on, and I kept the repository organised, merged and submission-ready.
 
