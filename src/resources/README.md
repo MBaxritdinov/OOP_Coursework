@@ -66,3 +66,4 @@ We used the Strategy pattern for the payment imitation. `PaymentService` is an i
 - Any input that is not a listed number is rejected with a message, and the question is asked again.
 - Prices are in US dollars. Payment is only simulated; no real transaction is processed.
 - The application runs on a standard JDK (Java 21).
+- The class diagram source is `class_diagram.drawio` in this folder (open it in draw.io).
