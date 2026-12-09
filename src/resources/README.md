@@ -21,11 +21,11 @@ customisations: sensor DPI, RGB lighting, weight and extra side buttons.
 ### Creational: Factory Method
 
 We used the Factory Method pattern to create the base mouse models. The abstract `MouseFactory`
-declares `createMouse(MouseType)` and a template method `orderMouse(MouseType)` that creates the mouse
-and notifies the customer. Its subclass `GamingMouseFactory` decides whether to build a `WiredMouse` or a
-`WirelessMouse`, so `OrderingSystem` only ever receives a `Mouse` and never calls a concrete constructor
-itself. To add a new model later, we only add a new `Mouse` subclass, a new `MouseType` value and one case
-in the factory, without touching the ordering, customisation or payment code.
+declares the factory method `createMouse()` and a template method `orderMouse()` that creates the mouse
+and notifies the customer. Each subclass, `WiredMouseFactory` and `WirelessMouseFactory`, decides which
+concrete `Mouse` to build, so `OrderingSystem` only works with `MouseFactory` and `Mouse` and never calls
+a concrete constructor itself. To add a new model later, such as an ergonomic mouse, we add one `Mouse`
+subclass and one factory subclass, without changing the ordering, customisation or payment code.
 
 ### Structural: Decorator
 

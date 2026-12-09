@@ -1,6 +1,7 @@
 package customization;
 
 import model.Mouse;
+import model.MouseType;
 
 public abstract class MouseDecorator extends Mouse{
     protected Mouse decoratedMouse;
@@ -17,6 +18,21 @@ public abstract class MouseDecorator extends Mouse{
 
     public Mouse getDecoratedMouse(){
         return decoratedMouse;
+    }
+
+    @Override
+    public String getName(){
+        return decoratedMouse.getName();
+    }
+
+    @Override
+    public double getBasePrice(){
+        return decoratedMouse.getBasePrice();
+    }
+
+    @Override
+    public MouseType getType(){
+        return decoratedMouse.getType();
     }
 
     @Override

@@ -5,10 +5,10 @@ import customization.ExtraButtonsDecorator;
 import customization.LightingDecorator;
 import customization.MouseDecorator;
 import customization.WeightDecorator;
-import factory.GamingMouseFactory;
 import factory.MouseFactory;
+import factory.WiredMouseFactory;
+import factory.WirelessMouseFactory;
 import model.Mouse;
-import model.MouseType;
 import notification.ConsoleNotifier;
 import notification.NotificationService;
 import order.Order;
@@ -20,7 +20,6 @@ import java.util.Scanner;
 
 public class OrderingSystem {
     private final NotificationService notifier = new NotificationService();
-    private final MouseFactory factory = new GamingMouseFactory(notifier);
     private final Scanner scanner = new Scanner(System.in);
     private Order order;
 
@@ -32,7 +31,7 @@ public class OrderingSystem {
         System.out.println("=== Welcome to the Gaming Mouse Shop ===");
         boolean orderAnother = true;
         while (orderAnother){
-            Mouse mouse = factory.orderMouse(chooseMouseType());
+            Mouse mouse = chooseFactory().orderMouse();
             order = new Order(mouse, notifier);
             customise();
             checkout();
@@ -44,11 +43,14 @@ public class OrderingSystem {
         System.out.println("Thank you for shopping with us. Goodbye!");
     }
 
-    private MouseType chooseMouseType(){
+    private MouseFactory chooseFactory(){
         System.out.println("\nPlease choose a mouse:");
         System.out.println("1. Wired Mouse    ($49.99)");
         System.out.println("2. Wireless Mouse ($79.99)");
-        return readChoice(1, 2) == 1 ? MouseType.WIRED : MouseType.WIRELESS;
+        if (readChoice(1, 2) == 1){
+            return new WiredMouseFactory(notifier);
+        }
+        return new WirelessMouseFactory(notifier);
     }
 
     private void customise(){
@@ -82,38 +84,34 @@ public class OrderingSystem {
 
     private void chooseDpi(){
         if (alreadyChosen(DpiDecorator.class)) return;
-        System.out.println("\nChoose sensor DPI:");
-        System.out.println("1. 800 DPI  (included)");
-        System.out.println("2. 1600 DPI (+$10.00)");
-        System.out.println("3. 3200 DPI (+$20.00)");
-        System.out.println("4. Back");
-        int choice = readChoice(1, 4);
-        if (choice == 4) return;
-        int dpi = choice == 1 ? 800 : choice == 2 ? 1600 : 3200;
+        System.out.println("\nChoose sensor DPI (800 DPI is included):");
+        System.out.println("1. 1600 DPI (+$10.00)");
+        System.out.println("2. 3200 DPI (+$20.00)");
+        System.out.println("3. Back");
+        int choice = readChoice(1, 3);
+        if (choice == 3) return;
+        int dpi = choice == 1 ? 1600 : 3200;
         order.addCustomisation(new DpiDecorator(order.getCurrentMouse(), dpi));
     }
 
     private void chooseLighting(){
         if (alreadyChosen(LightingDecorator.class)) return;
-        System.out.println("\nChoose lighting:");
+        System.out.println("\nChoose lighting (no lighting is included):");
         System.out.println("1. RGB lighting (+$15.00)");
-        System.out.println("2. No lighting  (included)");
-        System.out.println("3. Back");
-        int choice = readChoice(1, 3);
-        if (choice == 3) return;
-        order.addCustomisation(new LightingDecorator(order.getCurrentMouse(), choice == 1));
+        System.out.println("2. Back");
+        if (readChoice(1, 2) == 2) return;
+        order.addCustomisation(new LightingDecorator(order.getCurrentMouse(), true));
     }
 
     private void chooseWeight(){
         if (alreadyChosen(WeightDecorator.class)) return;
-        System.out.println("\nChoose weight:");
-        System.out.println("1. Standard (included)");
-        System.out.println("2. Light    (+$5.00)");
-        System.out.println("3. Heavy    (+$8.00)");
-        System.out.println("4. Back");
-        int choice = readChoice(1, 4);
-        if (choice == 4) return;
-        String weight = choice == 1 ? "Standard" : choice == 2 ? "Light" : "Heavy";
+        System.out.println("\nChoose weight (standard weight is included):");
+        System.out.println("1. Light (+$5.00)");
+        System.out.println("2. Heavy (+$8.00)");
+        System.out.println("3. Back");
+        int choice = readChoice(1, 3);
+        if (choice == 3) return;
+        String weight = choice == 1 ? "Light" : "Heavy";
         order.addCustomisation(new WeightDecorator(order.getCurrentMouse(), weight));
     }
 
@@ -129,18 +127,21 @@ public class OrderingSystem {
     }
 
     private void checkout(){
-        System.out.println("\n--- Checkout ---");
-        System.out.println(order.getSummary());
-        System.out.println("1. Pay by card");
-        System.out.println("2. Pay in cash");
-        System.out.println("3. Cancel the order");
-        int choice = readChoice(1, 3);
-        if (choice == 3){
-            order.cancel();
-            return;
+        boolean finished = false;
+        while (!finished){
+            System.out.println("\n--- Checkout ---");
+            System.out.println(order.getSummary());
+            System.out.println("1. Pay by card");
+            System.out.println("2. Pay in cash");
+            System.out.println("3. Cancel the order");
+            int choice = readChoice(1, 3);
+            if (choice == 3){
+                order.cancel();
+                return;
+            }
+            PaymentService paymentMethod = choice == 1 ? new CardPayment() : new CashPayment();
+            finished = order.pay(paymentMethod);
         }
-        PaymentService paymentMethod = choice == 1 ? new CardPayment() : new CashPayment();
-        order.pay(paymentMethod);
     }
 
     private int readChoice(int min, int max){
