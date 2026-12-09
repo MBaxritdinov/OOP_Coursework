@@ -21,7 +21,7 @@ public abstract class MouseDecorator extends Mouse{
 
     @Override
     public String getDescription(){
-        return decoratedMouse.getDescription() + " " + getAdditionalDescription();
+        return decoratedMouse.getDescription() + ", " + getAdditionalDescription();
     }
 
     @Override

@@ -21,9 +21,9 @@ public class LightingDecorator extends MouseDecorator {
     @Override
     public String getAdditionalDescription() {
         if (hasRGB){
-            return "with RGB lighting";
+            return "RGB lighting";
         }else {
-            return "without RGB lighting";
+            return "no lighting";
         }
     }
 }

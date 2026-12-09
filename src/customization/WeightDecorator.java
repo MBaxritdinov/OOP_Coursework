@@ -22,6 +22,6 @@ public class WeightDecorator extends MouseDecorator{
 
     @Override
     public String getAdditionalDescription() {
-        return "with " + weightType.toLowerCase() + " weight";
+        return weightType.toLowerCase() + " weight";
     }
 }
