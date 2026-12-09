@@ -5,10 +5,10 @@ import customization.ExtraButtonsDecorator;
 import customization.LightingDecorator;
 import customization.MouseDecorator;
 import customization.WeightDecorator;
-import factory.GamingMouseFactory;
 import factory.MouseFactory;
+import factory.WiredMouseFactory;
+import factory.WirelessMouseFactory;
 import model.Mouse;
-import model.MouseType;
 import notification.ConsoleNotifier;
 import notification.NotificationService;
 import order.Order;
@@ -20,7 +20,6 @@ import java.util.Scanner;
 
 public class OrderingSystem {
     private final NotificationService notifier = new NotificationService();
-    private final MouseFactory factory = new GamingMouseFactory(notifier);
     private final Scanner scanner = new Scanner(System.in);
     private Order order;
 
@@ -32,7 +31,7 @@ public class OrderingSystem {
         System.out.println("=== Welcome to the Gaming Mouse Shop ===");
         boolean orderAnother = true;
         while (orderAnother){
-            Mouse mouse = factory.orderMouse(chooseMouseType());
+            Mouse mouse = chooseFactory().orderMouse();
             order = new Order(mouse, notifier);
             customise();
             checkout();
@@ -44,11 +43,14 @@ public class OrderingSystem {
         System.out.println("Thank you for shopping with us. Goodbye!");
     }
 
-    private MouseType chooseMouseType(){
+    private MouseFactory chooseFactory(){
         System.out.println("\nPlease choose a mouse:");
         System.out.println("1. Wired Mouse    ($49.99)");
         System.out.println("2. Wireless Mouse ($79.99)");
-        return readChoice(1, 2) == 1 ? MouseType.WIRED : MouseType.WIRELESS;
+        if (readChoice(1, 2) == 1){
+            return new WiredMouseFactory(notifier);
+        }
+        return new WirelessMouseFactory(notifier);
     }
 
     private void customise(){

@@ -1,6 +1,5 @@
 package factory;
 import model.Mouse;
-import model.MouseType;
 import notification.Subject;
 
 public abstract class MouseFactory {
@@ -10,10 +9,10 @@ public abstract class MouseFactory {
         this.notifier = notifier;
     }
 
-    public abstract Mouse createMouse(MouseType type);
+    protected abstract Mouse createMouse();
 
-    public Mouse orderMouse(MouseType type){
-        Mouse mouse = createMouse(type);
+    public Mouse orderMouse(){
+        Mouse mouse = createMouse();
         notifier.notifyObservers(String.format("You selected the %s. Price: $%.2f",
                 mouse.getName(), mouse.getPrice()));
         return mouse;
