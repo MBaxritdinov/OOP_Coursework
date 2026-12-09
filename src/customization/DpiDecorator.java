@@ -22,7 +22,7 @@ public class DpiDecorator extends MouseDecorator{
 
     @Override
     public String getAdditionalDescription(){
-        return "with " +dpiLevel+ " DPI";
+        return dpiLevel + " DPI sensor";
     }
 
 

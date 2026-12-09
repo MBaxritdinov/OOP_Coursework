@@ -17,6 +17,6 @@ public class ExtraButtonsDecorator extends MouseDecorator {
 
     @Override
     public String getAdditionalDescription() {
-        return "with " + buttonCount + " extra buttons";
+        return buttonCount + " extra side buttons";
     }
 }
