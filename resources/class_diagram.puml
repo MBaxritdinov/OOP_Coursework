@@ -1,74 +1,67 @@
 @startuml
 !pragma layout smetana
-' ============================================================
-' Gaming Mouse Ordering System - Class Diagram (final)
-' Patterns:
-'   Creational : Factory Method (MouseFactory / GamingMouseFactory)
-'   Structural : Decorator (MouseDecorator hierarchy)
-'   Behavioural: Observer (Subject/Observer) + Strategy (PaymentStrategy)
-' ============================================================
+' Gaming Mouse Ordering System - Class Diagram
+' Creational: Factory Method | Structural: Decorator | Behavioural: Observer
 
 skinparam classAttributeIconSize 0
-skinparam classFontSize 12
-skinparam classAttributeFontSize 11
 skinparam classFontName Arial
-skinparam classAttributeFontName Arial
 skinparam shadowing false
-skinparam linetype ortho
 skinparam arrowColor #555555
 skinparam classBorderColor #333333
 
-title Gaming Mouse Ordering System — Class Diagram
+title Gaming Mouse Ordering System - Class Diagram
+
+class Main {
+  + {static} main(args : String[]) : void
+}
 
 package "app" {
-  class Main {
-    + main(args : String[]) : void
-  }
-
   class OrderingSystem {
-    - factory : MouseFactory
     - notifier : NotificationService
-    - order : Order
+    - factory : MouseFactory
     - scanner : Scanner
+    - order : Order
     + OrderingSystem()
     + run() : void
     - chooseMouseType() : MouseType
-    - applyCustomizations() : void
-    - finalizeOrder() : void
+    - customise() : void
+    - alreadyChosen(type : Class) : boolean
+    - chooseDpi() : void
+    - chooseLighting() : void
+    - chooseWeight() : void
+    - chooseButtons() : void
+    - checkout() : void
+    - readChoice(min : int, max : int) : int
   }
 }
 
 package "model" {
   abstract class Product {
-    # name : String
-    # description : String
-    # basePrice : double
+    - name : String
+    - description : String
+    - basePrice : double
     + Product(name : String, description : String, basePrice : double)
     + getName() : String
     + getDescription() : String
-    + getPrice() : double
     + getBasePrice() : double
+    + getPrice() : double
   }
-
   abstract class Mouse {
-    # type : MouseType
+    - type : MouseType
     + Mouse(name : String, description : String, basePrice : double, type : MouseType)
     + getType() : MouseType
   }
-
   class WiredMouse {
     + WiredMouse()
   }
   class WirelessMouse {
     + WirelessMouse()
   }
-
-  enum MouseType {
+  enum MouseType <<enumeration>> {
     WIRED
     WIRELESS
   }
-
-  enum OrderStatus {
+  enum OrderStatus <<enumeration>> {
     NEW
     IN_PROGRESS
     PLACED
@@ -80,28 +73,27 @@ package "customization" {
   abstract class MouseDecorator {
     # decoratedMouse : Mouse
     + MouseDecorator(decoratedMouse : Mouse)
-    + getDescription() : String
-    + getPrice() : double
-    + getDecoratedMouse() : Mouse
     + {abstract} getAdditionalPrice() : double
     + {abstract} getAdditionalDescription() : String
+    + getDecoratedMouse() : Mouse
+    + getDescription() : String
+    + getPrice() : double
   }
-
   class DpiDecorator {
     - dpiLevel : int
     + DpiDecorator(decoratedMouse : Mouse, dpiLevel : int)
     + getAdditionalPrice() : double
     + getAdditionalDescription() : String
   }
-  class WeightDecorator {
-    - weightType : String
-    + WeightDecorator(decoratedMouse : Mouse, weightType : String)
-    + getAdditionalPrice() : double
-    + getAdditionalDescription() : String
-  }
   class LightingDecorator {
     - hasRGB : boolean
     + LightingDecorator(decoratedMouse : Mouse, hasRGB : boolean)
+    + getAdditionalPrice() : double
+    + getAdditionalDescription() : String
+  }
+  class WeightDecorator {
+    - weightType : String
+    + WeightDecorator(decoratedMouse : Mouse, weightType : String)
     + getAdditionalPrice() : double
     + getAdditionalDescription() : String
   }
@@ -115,21 +107,24 @@ package "customization" {
 
 package "factory" {
   abstract class MouseFactory {
+    - notifier : Subject
+    # MouseFactory(notifier : Subject)
     + {abstract} createMouse(type : MouseType) : Mouse
     + orderMouse(type : MouseType) : Mouse
   }
   class GamingMouseFactory {
+    + GamingMouseFactory(notifier : Subject)
     + createMouse(type : MouseType) : Mouse
   }
 }
 
 package "notification" {
-  interface Subject {
+  interface Subject <<interface>> {
     + registerObserver(observer : Observer) : void
     + removeObserver(observer : Observer) : void
     + notifyObservers(message : String) : void
   }
-  interface Observer {
+  interface Observer <<interface>> {
     + update(message : String) : void
   }
   class NotificationService {
@@ -144,101 +139,72 @@ package "notification" {
 }
 
 package "payment" {
-  interface PaymentStrategy {
-    + pay(amount : double) : boolean
+  interface PaymentService <<interface>> {
+    + getMethodName() : String
+    + processPayment(amount : double) : boolean
   }
   class CardPayment {
-    + pay(amount : double) : boolean
+    + getMethodName() : String
+    + processPayment(amount : double) : boolean
   }
   class CashPayment {
-    + pay(amount : double) : boolean
+    + getMethodName() : String
+    + processPayment(amount : double) : boolean
   }
 }
 
 package "order" {
   class Order {
     - mouse : Mouse
-    - customizationStack : Deque<MouseDecorator>
+    - customisations : Deque<MouseDecorator>
     - status : OrderStatus
-    - notifier : NotificationService
-    - payment : PaymentStrategy
-    + Order(mouse : Mouse, notifier : NotificationService, payment : PaymentStrategy)
-    + addCustomization(decorator : MouseDecorator) : void
-    + undoLastCustomization() : void
-    + place() : void
+    - notifier : Subject
+    + Order(mouse : Mouse, notifier : Subject)
+    + hasCustomisation(type : Class) : boolean
+    + addCustomisation(customisation : MouseDecorator) : boolean
+    + undoLastCustomisation() : void
+    + pay(paymentMethod : PaymentService) : boolean
     + cancel() : void
-    + pay() : boolean
     + getTotalPrice() : double
-    + getOrderSummary() : String
-    + getStatus() : OrderStatus
+    + getSummary() : String
     + getCurrentMouse() : Mouse
-    + setPayment(payment : PaymentStrategy) : void
+    + getStatus() : OrderStatus
   }
 }
 
-' ---- Inheritance (extends) ----
-Mouse --|> Product
-WiredMouse --|> Mouse
-WirelessMouse --|> Mouse
-MouseDecorator --|> Mouse
-DpiDecorator --|> MouseDecorator
-WeightDecorator --|> MouseDecorator
-LightingDecorator --|> MouseDecorator
-ExtraButtonsDecorator --|> MouseDecorator
-GamingMouseFactory --|> MouseFactory
+' Inheritance and realisation
+Product <|-- Mouse
+Mouse <|-- WiredMouse
+Mouse <|-- WirelessMouse
+Mouse <|-- MouseDecorator
+MouseDecorator <|-- DpiDecorator
+MouseDecorator <|-- LightingDecorator
+MouseDecorator <|-- WeightDecorator
+MouseDecorator <|-- ExtraButtonsDecorator
+MouseFactory <|-- GamingMouseFactory
+Subject <|.. NotificationService
+Observer <|.. ConsoleNotifier
+PaymentService <|.. CardPayment
+PaymentService <|.. CashPayment
 
-' ---- Realization (implements) ----
-NotificationService ..|> Subject
-ConsoleNotifier ..|> Observer
-CardPayment ..|> PaymentStrategy
-CashPayment ..|> PaymentStrategy
+' Associations
+MouseDecorator o-- "1" Mouse : wraps
+Mouse --> "1" MouseType
+Order --> "1" Mouse : current
+Order o-- "0..*" MouseDecorator : undo stack
+Order --> "1" OrderStatus
+Order --> "1" Subject : notifies
+MouseFactory --> "1" Subject : notifies
+NotificationService o-- "0..*" Observer
+OrderingSystem *-- "1" NotificationService
+OrderingSystem *-- "1" MouseFactory
+OrderingSystem --> "0..1" Order
 
-' ---- Association / Aggregation ----
-MouseDecorator o-- Mouse : wraps 1
-Order o-- Mouse : builds
-Order *-- MouseDecorator : undo stack
-Order o-- NotificationService : notifies
-Order o-- PaymentStrategy : pays via
-OrderingSystem o-- MouseFactory : uses
-OrderingSystem o-- NotificationService : uses
-OrderingSystem o-- Order : manages
-NotificationService o-- Observer : notifies
-
-' ---- Dependency ----
-MouseFactory ..> Mouse : creates
-Order ..> OrderStatus : tracks
-OrderingSystem ..> MouseType : prompts
-Main ..> OrderingSystem : runs
-
-note bottom of Product
-  <<Abstraction>> Shared base for all products.
-  Core logic (Order, Factory, Decorator) only
-  ever works with Product / Mouse references.
-end note
-
-note bottom of MouseDecorator
-  <<Structural: Decorator>>
-  Adds DPI, weight, RGB, extra buttons without
-  changing the Mouse type. DPI and Weight are
-  mutually exclusive; Lighting and ExtraButtons
-  can be stacked.
-end note
-
-note right of MouseFactory
-  <<Creational: Factory Method>>
-  orderMouse() is a template method; subclasses
-  implement createMouse().
-end note
-
-note right of Subject
-  <<Behavioural: Observer>>
-  NotificationService notifies all registered
-  Observer instances after every action.
-end note
-
-note right of PaymentStrategy
-  <<Behavioural: Strategy>>
-  Pluggable payment imitation at runtime.
-end note
-
+' Dependencies
+GamingMouseFactory ..> WiredMouse : creates
+GamingMouseFactory ..> WirelessMouse : creates
+Order ..> PaymentService : pays with
+OrderingSystem ..> PaymentService : chooses
+OrderingSystem ..> MouseDecorator : creates
+Main ..> OrderingSystem : launches
 @enduml
